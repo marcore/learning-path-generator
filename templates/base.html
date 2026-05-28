@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TOPIC}} – Learning Plan</title>
+<style>
+  :root {
+    --brand: #E34850;
+    --brand-dark: #B5152B;
+    --bg: #F8F7F5;
+    --surface: #FFFFFF;
+    --border: #E5E3DF;
+    --text: #1A1918;
+    --muted: #706E6B;
+    --phase-1: #0F6E56;
+    --phase-2: #185FA5;
+    --phase-3: #853CAE;
+    --phase-4: #BA7517;
+    --phase-5: #B5152B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Adobe Clean','Trebuchet MS',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+
+  /* ── Header ── */
+  header { background:#1A1918; color:#fff; padding:3rem 2rem 2.5rem; border-bottom:3px solid var(--brand); }
+  header .eyebrow { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--brand); margin-bottom:.5rem; font-weight:600; }
+  header h1 { font-size:2rem; font-weight:700; margin-bottom:.4rem; letter-spacing:-.02em; }
+  header p  { color:#B0AEAB; font-size:.92rem; max-width:600px; }
+
+  /* ── Meta strip ── */
+  .meta-strip { background:#272524; display:flex; gap:2rem; padding:.9rem 2rem; border-bottom:1px solid #3A3835; flex-wrap:wrap; }
+  .meta-item  { font-size:.82rem; color:#B0AEAB; }
+  .meta-item strong { color:#fff; display:block; font-size:.88rem; }
+
+  /* ── Sync strip ── */
+  .sync-strip { background:#1E1D1B; padding:.5rem 2rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #3A3835; font-size:.78rem; }
+  .sync-dot   { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:6px; vertical-align:middle; }
+  .sync-dot.synced  { background:#0F6E56; }
+  .sync-dot.saving  { background:#BA7517; animation:pulse 1s infinite; }
+  .sync-dot.offline { background:#B5152B; }
+  .sync-dot.loading { background:#555; animation:pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── Nav ── */
+  nav { background:var(--surface); border-bottom:1px solid var(--border); padding:0 2rem; display:flex; gap:0; overflow-x:auto; position:sticky; top:0; z-index:100; }
+  nav button { padding:.9rem 1.1rem; border:none; background:none; font-size:.83rem; font-weight:500; color:var(--muted); cursor:pointer; border-bottom:2.5px solid transparent; white-space:nowrap; transition:color .15s,border-color .15s; }
+  nav button.active { color:var(--brand); border-bottom-color:var(--brand); }
+  nav button:hover:not(.active) { color:var(--text); }
+
+  /* ── Main ── */
+  main { max-width:900px; margin:0 auto; padding:2rem; }
+
+  /* ── Overall progress ── */
+  .overall-progress { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1rem 1.25rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:1.25rem; }
+  .overall-pct      { font-size:2rem; font-weight:700; color:var(--brand); min-width:64px; line-height:1; }
+  .overall-bar-track { flex:1; height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+  .overall-bar-fill  { height:100%; background:var(--brand); border-radius:4px; transition:width .4s ease; width:0%; }
+  .overall-label    { font-size:.8rem; color:var(--muted); }
+  .overall-counts   { font-size:.78rem; color:var(--muted); white-space:nowrap; }
+
+  /* ── Phase progress strip ── */
+  .progress-strip { display:flex; gap:4px; margin-bottom:2rem; padding:1rem; background:var(--surface); border:1px solid var(--border); border-radius:10px; flex-wrap:wrap; }
+  .prog-phase  { flex:1; min-width:80px; }
+  .prog-label  { font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-bottom:4px; }
+  .prog-bar    { height:6px; border-radius:3px; transition:width .4s,background .4s; }
+  .week-res-count { font-size:.7rem; color:var(--muted); font-weight:500; margin-left:4px; }
+
+  /* ── Phase header ── */
+  .phase-header { display:flex; align-items:flex-start; gap:1rem; margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--border); }
+  .phase-badge  { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; color:#fff; flex-shrink:0; margin-top:2px; }
+  .phase-header h2 { font-size:1.3rem; font-weight:700; letter-spacing:-.01em; }
+  .phase-header p  { font-size:.85rem; color:var(--muted); margin-top:.25rem; }
+
+  /* ── Week cards ── */
+  .week-grid { display:flex; flex-direction:column; gap:1rem; }
+  .week-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .week-title { display:flex; align-items:center; justify-content:space-between; padding:.9rem 1.2rem; cursor:pointer; user-select:none; gap:1rem; }
+  .week-title:hover { background:var(--bg); }
+  .week-label { font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; font-weight:600; color:var(--muted); margin-bottom:2px; }
+  .week-name  { font-size:.97rem; font-weight:600; }
+  .week-meta  { display:flex; gap:.6rem; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end; }
+  .chevron    { font-size:.9rem; color:var(--muted); transition:transform .2s; flex-shrink:0; }
+  .week-card.open .chevron { transform:rotate(180deg); }
+  .week-body  { display:none; padding:0 1.2rem 1.2rem; border-top:1px solid var(--border); }
+  .week-card.open .week-body { display:block; }
+  .week-card.all-done .week-name  { color:var(--phase-1); }
+  .week-card.all-done .week-title { background:#F0FAF5; }
+
+  /* ── Tags ── */
+  .tag       { font-size:.7rem; padding:2px 9px; border-radius:20px; font-weight:600; letter-spacing:.03em; white-space:nowrap; }
+  .tag-hours { background:#F0F0EE; color:#555; }
+  .tag-cert  { background:#F4C0D1; color:#72243E; }
+  .tag-aem   { background:#9FE1CB; color:#085041; }
+  .tag-api   { background:#B5D4F4; color:#0C447C; }
+
+  /* ── Section label ── */
+  .section-label { font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; font-weight:700; color:var(--muted); margin:1rem 0 .5rem; }
+
+  /* ── Topic list ── */
+  .topic-list    { list-style:none; padding:0; }
+  .topic-list li { font-size:.87rem; padding:3px 0 3px 1.1rem; position:relative; }
+  .topic-list li::before { content:'–'; position:absolute; left:0; color:var(--muted); }
+
+  /* ── Resource list ── */
+  .resource-list { display:flex; flex-direction:column; gap:.4rem; margin-top:.5rem; }
+  .resource-item { display:flex; align-items:flex-start; gap:.6rem; font-size:.84rem; }
+  .resource-icon { font-size:.7rem; padding:2px 7px; border-radius:4px; font-weight:700; flex-shrink:0; margin-top:1px; }
+  .ri-exl  { background:#E34850; color:#fff; }
+  .ri-doc  { background:#185FA5; color:#fff; }
+  .ri-vid  { background:#0F6E56; color:#fff; }
+  .ri-ext  { background:#706E6B; color:#fff; }
+  .ri-cert { background:#853CAE; color:#fff; }
+  .ri-yt   { background:#CC0000; color:#fff; }
+  .resource-item a { color:#185FA5; text-decoration:none; }
+  .resource-item a:hover { text-decoration:underline; }
+
+  /* ── Exercise box ── */
+  .exercise-box { background:#F8F7F5; border:1px dashed #C8C6C2; border-radius:8px; padding:.8rem 1rem; margin-top:.5rem; }
+  .exercise-box p      { font-size:.84rem; }
+  .exercise-box strong { font-size:.78rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); display:block; margin-bottom:.3rem; }
+
+  /* ── Milestone ── */
+  .milestone { margin-top:1rem; border-left:3px solid #BA7517; padding:.6rem .9rem; border-radius:0 6px 6px 0; font-size:.84rem; background:#FFF8E6; }
+  .milestone span { font-weight:600; color:#BA7517; }
+
+  /* ── Cert track (Phase 5) ── */
+  .cert-track { background:#FAF0FF; border:1px solid #D4A0F0; border-radius:10px; padding:1.2rem; margin-bottom:1.5rem; }
+  .cert-track h3 { font-size:.95rem; font-weight:700; color:#5B2C8C; margin-bottom:.4rem; }
+  .cert-track p  { font-size:.84rem; color:#4A235A; }
+  .cert-track a  { color:#5B2C8C; }
+
+  /* ── Progress tracking ── */
+  .week-complete-row { margin-top:1rem; padding-top:.75rem; border-top:1px solid var(--border); display:flex; align-items:center; gap:.5rem; }
+  .week-complete-row label { font-size:.82rem; font-weight:600; cursor:pointer; color:var(--muted); }
+  .week-complete-row input:checked + label { color:var(--phase-1); }
+  input[type="checkbox"][data-track] { accent-color:var(--brand); cursor:pointer; flex-shrink:0; width:14px; height:14px; margin-top:2px; }
+  .resource-item { align-items:flex-start; }
+
+  footer { text-align:center; padding:2rem; font-size:.8rem; color:var(--muted); border-top:1px solid var(--border); margin-top:2rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">{{CONTEXT}} · Skill Development</div>
+  <h1>{{TOPIC}} — Structured Learning Plan</h1>
+  <p>{{DESCRIPTION}}</p>
+</header>
+
+<div class="meta-strip">
+  <div class="meta-item"><strong>{{TOTAL_WEEKS}} weeks</strong>Level: {{LEVEL}}</div>
+  <div class="meta-item"><strong>{{TIME_PER_WEEK}}</strong>Theory + hands-on exercises</div>
+  <div class="meta-item"><strong>5 phases</strong>Foundation → Mastery</div>
+  <div class="meta-item"><strong>{{CERT_TARGET}}</strong></div>
+</div>
+
+<div class="sync-strip">
+  <span id="sync-status"><span class="sync-dot loading"></span><span style="color:#888">Connecting…</span></span>
+  <span id="sync-time" style="color:#555"></span>
+</div>
+
+<nav id="phaseNav">
+  <!-- Populate with phase buttons: -->
+  <!-- <button class="active" onclick="showPhase(0,this)">Phase 1 – Foundation</button> -->
+  <!-- <button onclick="showPhase(1,this)">Phase 2 – Core Skills</button> -->
+  <!-- ... -->
+</nav>
+
+<main>
+
+<!-- OVERALL PROGRESS -->
+<div class="overall-progress">
+  <div class="overall-pct" id="overall-pct">0%</div>
+  <div style="flex:1">
+    <div class="overall-label" style="margin-bottom:6px">Overall course completion</div>
+    <div class="overall-bar-track"><div class="overall-bar-fill" id="overall-bar"></div></div>
+  </div>
+  <div class="overall-counts" id="overall-counts">0 / 0 items</div>
+</div>
+
+<!-- PER-PHASE PROGRESS STRIP (add one .prog-phase per phase) -->
+<div class="progress-strip">
+  <div class="prog-phase">
+    <div class="prog-label">Phase 1 <span class="week-res-count" id="ph0-count"></span></div>
+    <div class="prog-bar" id="ph0-bar" style="background:#E5E3DF;width:100%"></div>
+  </div>
+  <div class="prog-phase">
+    <div class="prog-label">Phase 2 <span class="week-res-count" id="ph1-count"></span></div>
+    <div class="prog-bar" id="ph1-bar" style="background:#E5E3DF;width:100%"></div>
+  </div>
+  <div class="prog-phase">
+    <div class="prog-label">Phase 3 <span class="week-res-count" id="ph2-count"></span></div>
+    <div class="prog-bar" id="ph2-bar" style="background:#E5E3DF;width:100%"></div>
+  </div>
+  <div class="prog-phase">
+    <div class="prog-label">Phase 4 <span class="week-res-count" id="ph3-count"></span></div>
+    <div class="prog-bar" id="ph3-bar" style="background:#E5E3DF;width:100%"></div>
+  </div>
+  <div class="prog-phase">
+    <div class="prog-label">Phase 5 <span class="week-res-count" id="ph4-count"></span></div>
+    <div class="prog-bar" id="ph4-bar" style="background:#E5E3DF;width:100%"></div>
+  </div>
+</div>
+
+<!-- ===== PHASES — repeat this block for each phase ===== -->
+
+<!--
+PHASE BLOCK TEMPLATE:
+
+<div class="phase" id="phase-0">
+  <div class="phase-header">
+    <div class="phase-badge" style="background:var(--phase-1)">P1</div>
+    <div>
+      <h2>Foundation — {{Phase name}}</h2>
+      <p>Weeks 1–2 · {{One-sentence phase description}}</p>
+    </div>
+  </div>
+
+  <div class="week-grid">
+
+    WEEK BLOCK TEMPLATE:
+
+    <div class="week-card open">
+      <div class="week-title" onclick="toggle(this)">
+        <div>
+          <div class="week-label">Week 1</div>
+          <div class="week-name">{{Week title}}</div>
+        </div>
+        <div class="week-meta">
+          <span class="tag tag-hours">3–4 hrs</span>
+          [optional: <span class="tag tag-cert">Cert domain</span>]
+          [optional: <span class="tag tag-api">API</span>]
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="week-body">
+        <div class="section-label">Topics</div>
+        <ul class="topic-list">
+          <li>Topic one</li>
+          <li>Topic two</li>
+        </ul>
+
+        <div class="section-label">Resources</div>
+        <div class="resource-list">
+          <div class="resource-item"><span class="resource-icon ri-doc">Doc</span><a href="URL" target="_blank">Title (source)</a></div>
+          <div class="resource-item"><span class="resource-icon ri-yt">YT</span><a href="URL" target="_blank">Title (date)</a></div>
+        </div>
+
+        <div class="section-label">Hands-on exercise</div>
+        <div class="exercise-box">
+          <strong>Task</strong>
+          <p>Specific thing the learner builds or completes.</p>
+        </div>
+
+        <div class="milestone">⚑ <span>Milestone:</span> What you can now do.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+-->
+
+<!-- INSERT PHASE CONTENT HERE -->
+
+</main>
+
+<footer>
+  Resources verified {{MONTH_YEAR}}. All links sourced from official documentation,
+  Experience League, and public community resources.
+</footer>
+
+<script>
+// No secrets here — the Worker serves this page and handles auth via HttpOnly cookie.
+const PHASE_COLORS = ['#0F6E56','#185FA5','#853CAE','#BA7517','#B5152B'];
+let saveTimer = null;
+
+function setSyncStatus(state, extra) {
+  const el = document.getElementById('sync-status');
+  const timeEl = document.getElementById('sync-time');
+  const map = {
+    loading: { dot:'loading', label:'Connecting…',          color:'#888'    },
+    saving:  { dot:'saving',  label:'Saving…',              color:'#BA7517' },
+    synced:  { dot:'synced',  label:'Synced',               color:'#0F6E56' },
+    offline: { dot:'offline', label:'Offline (local only)', color:'#B5152B' },
+  };
+  const s = map[state] || map.offline;
+  el.innerHTML = `<span class="sync-dot ${s.dot}"></span><span style="color:${s.color}">${s.label}</span>`;
+  timeEl.textContent = extra || '';
+}
+
+function updateProgressDisplay() {
+  const all   = [...document.querySelectorAll('input[data-track]')];
+  const done  = all.filter(c => c.checked).length;
+  const total = all.length;
+  const pct   = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('overall-pct').textContent   = pct + '%';
+  document.getElementById('overall-bar').style.width   = pct + '%';
+  document.getElementById('overall-counts').textContent = `${done} / ${total} items`;
+  document.querySelectorAll('.phase').forEach((phase, i) => {
+    const pAll  = [...phase.querySelectorAll('input[data-track]')];
+    const pDone = pAll.filter(c => c.checked).length;
+    const pPct  = pAll.length ? Math.round((pDone / pAll.length) * 100) : 0;
+    const bar   = document.getElementById(`ph${i}-bar`);
+    const cnt   = document.getElementById(`ph${i}-count`);
+    if (bar) { bar.style.background = pPct > 0 ? PHASE_COLORS[i] : '#E5E3DF'; bar.style.width = Math.max(pPct,2) + '%'; }
+    if (cnt) cnt.textContent = `${pDone}/${pAll.length}`;
+  });
+  document.querySelectorAll('.week-card').forEach(card => {
+    const cbs = [...card.querySelectorAll('input[data-track]')];
+    card.classList.toggle('all-done', cbs.length && cbs.every(c => c.checked));
+    const badge = card.querySelector('.week-res-count');
+    if (badge) badge.textContent = `${cbs.filter(c=>c.checked).length}/${cbs.length}`;
+  });
+}
+
+function collectState() {
+  const s = {};
+  document.querySelectorAll('input[data-track]').forEach(cb => { if(cb.checked) s[cb.dataset.id]=true; });
+  return s;
+}
+function applyState(state) {
+  document.querySelectorAll('input[data-track]').forEach(cb => { cb.checked = !!state[cb.dataset.id]; });
+  updateProgressDisplay();
+}
+
+async function loadProgress() {
+  setSyncStatus('loading');
+  try {
+    const res = await fetch('/progress');
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    applyState(data.checked || {});
+    localStorage.setItem('fusion-progress', JSON.stringify(data.checked || {}));
+    const ts = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : '';
+    setSyncStatus('synced', ts ? `· ${ts}` : '');
+  } catch(e) {
+    const cached = localStorage.getItem('fusion-progress');
+    if (cached) applyState(JSON.parse(cached));
+    setSyncStatus('offline', '· using local cache');
+  }
+}
+
+async function saveProgress() {
+  const state = collectState();
+  localStorage.setItem('fusion-progress', JSON.stringify(state));
+  setSyncStatus('saving');
+  try {
+    const res = await fetch('/progress', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ checked: state })
+    });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const ts = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : '';
+    setSyncStatus('synced', ts ? `· ${ts}` : '');
+  } catch(e) { setSyncStatus('offline','· saved locally'); }
+}
+
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveProgress, 900); }
+
+function injectCheckboxes() {
+  let idx = 0;
+  document.querySelectorAll('.resource-item').forEach(item => {
+    const id = `res-${idx++}`;
+    const cb = document.createElement('input');
+    cb.type='checkbox'; cb.dataset.track='1'; cb.dataset.id=id;
+    item.insertBefore(cb, item.firstChild);
+    cb.addEventListener('change', () => { updateProgressDisplay(); scheduleSave(); });
+  });
+  document.querySelectorAll('.week-card').forEach((card, i) => {
+    const meta = card.querySelector('.week-meta');
+    if (meta) { const b=document.createElement('span'); b.className='week-res-count'; meta.appendChild(b); }
+    const body = card.querySelector('.week-body');
+    if (!body) return;
+    const id = `week-done-${i}`;
+    const row = document.createElement('div');
+    row.className = 'week-complete-row';
+    row.innerHTML = `<input type="checkbox" data-track="1" data-id="${id}" id="${id}"><label for="${id}">✓ Mark this week as complete</label>`;
+    row.querySelector('input').addEventListener('change', () => { updateProgressDisplay(); scheduleSave(); });
+    body.appendChild(row);
+  });
+}
+
+function toggle(el) { el.closest('.week-card').classList.toggle('open'); }
+function showPhase(idx, btn) {
+  document.querySelectorAll('.phase').forEach((el,i) => el.style.display = i===idx ? 'block' : 'none');
+  document.querySelectorAll('#phaseNav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  injectCheckboxes();
+  updateProgressDisplay();
+  loadProgress();
+});
+</script>
+</body>
+</html>

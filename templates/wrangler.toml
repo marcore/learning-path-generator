@@ -1,0 +1,22 @@
+name               = "fusion-learning-plan"
+main               = "index.js"
+compatibility_date = "2024-09-23"
+
+# Serve index.html as a static asset from the parent directory.
+# The Worker intercepts GET / to add the session cookie, then
+# delegates everything else to the ASSETS binding.
+[assets]
+directory = ".."
+binding   = "ASSETS"
+
+# KV namespace for progress persistence.
+# Replace YOUR_KV_NAMESPACE_ID after running:
+#   wrangler kv namespace create PROGRESS_KV
+[[kv_namespaces]]
+binding = "PROGRESS_KV"
+id      = "YOUR_KV_NAMESPACE_ID"
+
+# API_KEY is the only secret. Set it once via:
+#   wrangler secret put API_KEY
+# It is used server-side only to derive the session cookie token.
+# It is never sent to the browser.
